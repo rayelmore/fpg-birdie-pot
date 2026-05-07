@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birdie Pot Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-deep: #0a2e1a;
+    --green-bright: #1e7a40;
+    --green-light: #2ecc71;
+    --gold: #f5c842;
+    --gold-dark: #c9a020;
+    --cream: #f8f4e8;
+    --white: #ffffff;
+    --text-muted: #8aad96;
+    --card-bg: rgba(22, 77, 46, 0.55);
+    --border: rgba(46, 204, 113, 0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--green-deep);
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(30,122,64,0.35) 0%, transparent 70%),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(46,204,113,0.04) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(46,204,113,0.04) 40px);
+  }
+
+  header {
+    text-align: center;
+    padding: 36px 20px 22px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .flag-icon { font-size: 2.2rem; display: block; margin-bottom: 4px; }
+
+  header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.4rem, 7vw, 4.4rem);
+    letter-spacing: 3px;
+    color: var(--white);
+    line-height: 1;
+  }
+
+  header h1 span { color: var(--gold); }
+
+  header p {
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .container { max-width: 780px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    margin-bottom: 16px;
+    backdrop-filter: blur(6px);
+  }
+
+  .card-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.05rem;
+    letter-spacing: 2px;
+    color: var(--gold);
+    margin-bottom: 14px;
+  }
+
+  .meta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  label {
+    display: block;
+    font-size: 0.68rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+    font-weight: 500;
+  }
+
+  input[type="text"],
+  input[type="date"],
+  input[type="number"],
+  select {
+    width: 100%;
+    background: rgba(10, 46, 26, 0.75);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.93rem;
+    padding: 9px 13px;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238aad96' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+    cursor: pointer;
+  }
+
+  select option { background: #0d3d1f; color: var(--cream); }
+  input:focus, select:focus { border-color: var(--green-light); }
+  input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.7); cursor: pointer; }
+
+  .buyin-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+  .buyin-row label { margin: 0; white-space: nowrap; }
+  .buyin-row input { max-width: 90px; }
+  .buyin-note { font-size: 0.76rem; color: var(--text-muted); margin-top: 6px; }
+
+  /* ── Roster ── */
+  .card-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .selected-badge {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    background: rgba(10,46,26,0.6);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 10px;
+  }
+
+  .roster-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+    margin-bottom: 2px;
+  }
+
+  .roster-chip {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: rgba(10, 46, 26, 0.55);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+    cursor: pointer;
+    transition: all 0.16s;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .roster-chip.active {
+    border-color: var(--green-light);
+    background: rgba(46,204,113,0.12);
+  }
+
+  .chip-check {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    border: 1.5px solid rgba(138,173,150,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.16s;
+    font-size: 0.68rem;
+    color: transparent;
+  }
+
+  .roster-chip.active .chip-check {
+    background: var(--green-light);
+    border-color: var(--green-light);
+    color: var(--green-deep);
+    font-weight: 900;
+  }
+
+  .chip-info { flex: 1; min-width: 0; }
+
+  .chip-name {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--cream);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .chip-nick {
+    font-size: 0.66rem;
+    color: var(--text-muted);
+  }
+
+  /* ── Section divider ── */
+  .section-div {
+    font-size: 0.63rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 14px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-div::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ── Active player rows ── */
+  .active-row {
+    display: grid;
+    grid-template-columns: 1fr 108px;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 8px;
+    padding: 8px 10px;
+    background: rgba(46,204,113,0.07);
+    border: 1px solid rgba(46,204,113,0.18);
+    border-radius: 10px;
+  }
+
+  .active-name { font-size: 0.86rem; font-weight: 600; }
+  .active-nick { font-size: 0.68rem; color: var(--text-muted); margin-top: 1px; }
+
+  /* ── Guest rows ── */
+  .guest-row {
+    display: grid;
+    grid-template-columns: 1fr 108px auto;
+    gap: 9px;
+    align-items: center;
+    margin-bottom: 8px;
+    animation: slideIn 0.2s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Birdie ctrl (shared) ── */
+  .birdie-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(10, 46, 26, 0.7);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 8px;
+  }
+
+  .birdie-ctrl button {
+    background: none;
+    border: none;
+    color: var(--green-light);
+    font-size: 1.15rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 2px;
+    font-weight: 700;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.12s;
+  }
+
+  .birdie-ctrl button:hover { color: var(--gold); }
+
+  .birdie-count {
+    color: var(--cream);
+    font-weight: 600;
+    font-size: 0.98rem;
+    width: 22px;
+    text-align: center;
+  }
+
+  .remove-btn {
+    background: none;
+    border: 1px solid rgba(231,76,60,0.3);
+    border-radius: 7px;
+    color: rgba(231,76,60,0.6);
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.18s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .remove-btn:hover { background: rgba(231,76,60,0.15); color: #e74c3c; border-color: #e74c3c; }
+
+  .add-btn {
+    background: var(--green-bright);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding: 7px 15px;
+    cursor: pointer;
+    transition: background 0.18s, transform 0.1s;
+    text-transform: uppercase;
+    -webkit-tap-highlight-color: transparent;
+    margin-top: 4px;
+  }
+
+  .add-btn:hover { background: var(--green-light); transform: translateY(-1px); }
+  .add-btn:active { transform: translateY(0); }
+
+  /* ── Summary ── */
+  .summary-card {
+    background: linear-gradient(135deg, rgba(22,77,46,0.8), rgba(10,46,26,0.9));
+    border: 1px solid rgba(245,200,66,0.35);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 16px;
+  }
+
+  .summary-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .stat-box {
+    text-align: center;
+    background: rgba(10,46,26,0.6);
+    border-radius: 10px;
+    padding: 11px 6px;
+    border: 1px solid var(--border);
+  }
+
+  .stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 1.9rem; color: var(--gold); line-height: 1; }
+  .stat-label { font-size: 0.62rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); margin-top: 3px; }
+
+  .payout-table { width: 100%; border-collapse: collapse; }
+
+  .payout-table th {
+    font-size: 0.63rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-align: left;
+    padding: 0 0 9px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 500;
+  }
+
+  .payout-table th:last-child { text-align: right; }
+
+  .payout-table td {
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(46,204,113,0.06);
+    font-size: 0.92rem;
+  }
+
+  .payout-table td:last-child { text-align: right; }
+  .payout-table tr:last-child td { border-bottom: none; }
+
+  .birdie-badge {
+    display: inline-block;
+    background: rgba(46,204,113,0.13);
+    border: 1px solid rgba(46,204,113,0.28);
+    border-radius: 20px;
+    font-size: 0.73rem;
+    padding: 2px 9px;
+    color: var(--green-light);
+    font-weight: 600;
+  }
+
+  .payout-amount { font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; letter-spacing: 1px; }
+  .payout-positive { color: var(--gold); }
+  .payout-zero { color: var(--text-muted); }
+  .no-players { text-align: center; color: var(--text-muted); font-size: 0.84rem; padding: 16px 0; }
+
+  /* ── Actions ── */
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .btn-primary {
+    flex: 1;
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    border: none;
+    border-radius: 10px;
+    color: var(--green-deep);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+    padding: 13px 22px;
+    cursor: pointer;
+    transition: opacity 0.18s, transform 0.1s;
+  }
+
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.84rem;
+    letter-spacing: 1px;
+    padding: 13px 16px;
+    cursor: pointer;
+    transition: all 0.18s;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  .btn-secondary:hover { border-color: var(--green-light); color: var(--cream); }
+
+  @media (max-width: 480px) {
+    .meta-row { grid-template-columns: 1fr; }
+    .roster-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="flag-icon">⛳</span>
+  <h1>BIRDIE <span>POT</span></h1>
+  <p>Florida Players Group · Birdie Tracker</p>
+</header>
+
+<div class="container">
+
+  <!-- Round Info -->
+  <div class="card">
+    <div class="card-title">📅 Round Info</div>
+    <div class="meta-row">
+      <div>
+        <label>Date</label>
+        <input type="date" id="roundDate">
+      </div>
+      <div>
+        <label>Golf Course</label>
+        <select id="venueSelect" onchange="handleVenueChange()"></select>
+        <div id="customVenueWrap" style="display:none;margin-top:8px;">
+          <input type="text" id="customVenue" placeholder="Enter course name…">
+        </div>
+      </div>
+    </div>
+    <div class="buyin-row">
+      <label>Buy-in per player</label>
+      <input type="number" id="buyIn" value="10" min="1" step="1">
+      <span style="color:var(--gold);font-weight:600;">$</span>
+    </div>
+    <div class="buyin-note" id="potNote">Pot: $0 · 0 players</div>
+  </div>
+
+  <!-- Players -->
+  <div class="card">
+    <div class="card-header-row">
+      <div class="card-title" style="margin:0;">🏌️ FPG Roster</div>
+      <span class="selected-badge" id="selectedBadge">0 playing</span>
+    </div>
+
+    <div class="roster-grid" id="rosterGrid"></div>
+
+    <!-- Active birdie counts -->
+    <div id="activeSection" style="display:none;">
+      <div class="section-div">Birdie Counts</div>
+      <div id="activePlayerList"></div>
+    </div>
+
+    <!-- Guests -->
+    <div class="section-div">Guests / Walk-ons</div>
+    <div id="guestList"></div>
+    <button class="add-btn" onclick="addGuest()">+ Add Guest</button>
+  </div>
+
+  <!-- Payout Summary -->
+  <div class="summary-card">
+    <div class="card-title" style="margin-bottom:14px;">💰 Payout Summary</div>
+    <div class="summary-stats">
+      <div class="stat-box">
+        <div class="stat-val" id="statPot">$0</div>
+        <div class="stat-label">Total Pot</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="statBirdies">0</div>
+        <div class="stat-label">Birdies</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="statPerBirdie">—</div>
+        <div class="stat-label">Per Birdie</div>
+      </div>
+    </div>
+    <div id="payoutTable"></div>
+  </div>
+
+  <!-- Actions -->
+  <div class="actions">
+    <button class="btn-primary" onclick="printSummary()">🖨️ Print / Share Summary</button>
+    <button class="btn-secondary" onclick="resetAll()">Reset</button>
+  </div>
+
+</div>
+
+<script>
+  // ── DATA ──────────────────────────────────────────────────────
+  const FPG_MEMBERS = [
+    { key: 'benny',     name: 'Benny McCray',      nick: '///Stripe' },
+    { key: 'besean',    name: 'BeSean McCray',      nick: '' },
+    { key: 'bridgette', name: 'Bridgette Thomas',   nick: '' },
+    { key: 'chris',     name: 'Chris Williams',     nick: '' },
+    { key: 'darlene',   name: 'Darlene Thornton',   nick: '' },
+    { key: 'dave',      name: 'David Sereke',       nick: 'Abudabi' },
+    { key: 'donnell',   name: 'Donnell Thomas',     nick: 'DT' },
+    { key: 'dorothy',   name: 'Dorothy McHenry',    nick: 'Ms Dot' },
+    { key: 'eddie',     name: 'Eddie Hughes',       nick: 'EzzyE' },
+    { key: 'johnny',    name: 'Johnny Starling',    nick: 'J-Star' },
+    { key: 'kathy',     name: 'Kathy McGill',       nick: '' },
+    { key: 'kelleye',   name: 'Kelleye Elmore',     nick: 'MGK' },
+    { key: 'larry',     name: 'Larry Murdock',      nick: '' },
+    { key: 'leo',       name: 'Leo Scott',          nick: '' },
+    { key: 'mark',      name: 'Mark Garbutt',       nick: '' },
+    { key: 'mike_t',    name: 'Mike Tappin',        nick: '' },
+    { key: 'mike_th',   name: 'Mike Thornton',      nick: '' },
+    { key: 'nick',      name: 'Nick Campbell',      nick: 'Tricky' },
+    { key: 'nicole',    name: 'Nicole Hughes',      nick: '' },
+    { key: 'noy',       name: 'Noy Cousins',        nick: '' },
+    { key: 'ray',       name: 'Ray Elmore',         nick: 'Sting Ray' },
+    { key: 'rodney',    name: 'Rodney Davis',       nick: 'HotRod' },
+    { key: 'ron',       name: 'Ron Caldwell',       nick: 'Chief' },
+    { key: 'sabrina',   name: 'Sabrina Norwood',    nick: 'SuperGirl' },
+    { key: 'susan',     name: 'Susan Leitao',       nick: '' },
+    { key: 'tasha',     name: 'Tasha McCray',       nick: 'T-Mac' },
+    { key: 'tim',       name: 'Tim Graham',         nick: 'TT' },
+  ];
+
+  const FPG_COURSES = [
+    'Diamond Hill Golf Club',
+    'Huntington Hills Golf Club',
+    'Heritage Isles Golf & Country Club',
+    'Cypress Creek Country Club',
+    'Summerfield Crossings Golf Club',
+    'River Club',
+    'Lexington Oaks Golf Club',
+    'Greenfield Plantation Golf Club',
+    '— Add New Course —',
+  ];
+
+  // ── STATE ─────────────────────────────────────────────────────
+  const sel     = {};   // key → bool
+  const birdies = {};   // key → int
+  let guests    = [];
+  let guestId   = 1;
+
+  FPG_MEMBERS.forEach(m => { sel[m.key] = false; birdies[m.key] = 0; });
+
+  // ── INIT ──────────────────────────────────────────────────────
+  document.getElementById('roundDate').value = new Date().toISOString().slice(0, 10);
+  document.getElementById('buyIn').addEventListener('input', renderSummary);
+
+  buildCourseDropdown();
+  buildRosterGrid();
+  renderSummary();
+
+  // ── COURSES ───────────────────────────────────────────────────
+  function buildCourseDropdown() {
+    const el = document.getElementById('venueSelect');
+    el.innerHTML = '<option value="">— Select a course —</option>';
+    FPG_COURSES.forEach(c => {
+      const o = document.createElement('option');
+      o.value = c; o.textContent = c;
+      el.appendChild(o);
+    });
+  }
+
+  function handleVenueChange() {
+    const v = document.getElementById('venueSelect').value;
+    const w = document.getElementById('customVenueWrap');
+    w.style.display = v === '— Add New Course —' ? 'block' : 'none';
+    if (v === '— Add New Course —') document.getElementById('customVenue').focus();
+  }
+
+  function getVenueName() {
+    const v = document.getElementById('venueSelect').value;
+    if (v === '— Add New Course —') {
+      return document.getElementById('customVenue').value.trim() || 'Custom Course';
+    }
+    return v || 'Unknown Course';
+  }
+
+  // ── ROSTER GRID ───────────────────────────────────────────────
+  function buildRosterGrid() {
+    const grid = document.getElementById('rosterGrid');
+    grid.innerHTML = '';
+    FPG_MEMBERS.forEach(m => {
+      const chip = document.createElement('div');
+      chip.className = 'roster-chip' + (sel[m.key] ? ' active' : '');
+      chip.dataset.key = m.key;
+
+      const check = document.createElement('div');
+      check.className = 'chip-check';
+      check.textContent = '✓';
+
+      const info = document.createElement('div');
+      info.className = 'chip-info';
+      info.innerHTML =
+        `<div class="chip-name">${esc(m.name)}</div>` +
+        `<div class="chip-nick">${esc(m.nick)}</div>`;
+
+      chip.appendChild(check);
+      chip.appendChild(info);
+
+      // Both click and touchend for max iOS compat
+      chip.addEventListener('click', () => toggleMember(m.key));
+      chip.addEventListener('touchend', e => { e.preventDefault(); toggleMember(m.key); });
+
+      grid.appendChild(chip);
+    });
+  }
+
+  function toggleMember(key) {
+    sel[key] = !sel[key];
+    if (!sel[key]) birdies[key] = 0;
+    const chip = document.querySelector(`.roster-chip[data-key="${key}"]`);
+    if (chip) chip.classList.toggle('active', sel[key]);
+    updateBadge();
+    renderActiveList();
+    renderSummary();
+  }
+
+  function updateBadge() {
+    const n = FPG_MEMBERS.filter(m => sel[m.key]).length;
+    document.getElementById('selectedBadge').textContent = n === 0 ? '0 playing' : `${n} playing`;
+  }
+
+  // ── ACTIVE LIST (birdie controls for selected members) ────────
+  function renderActiveList() {
+    const active = FPG_MEMBERS.filter(m => sel[m.key]);
+    const section = document.getElementById('activeSection');
+    const list    = document.getElementById('activePlayerList');
+
+    if (active.length === 0) { section.style.display = 'none'; return; }
+    section.style.display = 'block';
+    list.innerHTML = '';
+
+    active.forEach(m => {
+      const row = document.createElement('div');
+      row.className = 'active-row';
+
+      const nameDiv = document.createElement('div');
+      nameDiv.innerHTML =
+        `<div class="active-name">${esc(m.name)}</div>` +
+        `<div class="active-nick">${esc(m.nick)}</div>`;
+
+      row.appendChild(nameDiv);
+      row.appendChild(makeBirdieCtrl(
+        `ab-${m.key}`,
+        birdies[m.key],
+        () => { birdies[m.key] = Math.max(0, birdies[m.key] - 1); syncCount(`ab-${m.key}`, birdies[m.key]); renderSummary(); },
+        () => { birdies[m.key]++;                                   syncCount(`ab-${m.key}`, birdies[m.key]); renderSummary(); }
+      ));
+
+      list.appendChild(row);
+    });
+  }
+
+  // ── GUESTS ────────────────────────────────────────────────────
+  function addGuest() {
+    guests.push({ id: guestId++, name: '', birdies: 0 });
+    renderGuestList();
+    renderSummary();
+  }
+
+  function removeGuest(id) {
+    guests = guests.filter(g => g.id !== id);
+    document.querySelector(`.guest-row[data-id="${id}"]`)?.remove();
+    renderSummary();
+  }
+
+  function renderGuestList() {
+    const list = document.getElementById('guestList');
+
+    // remove deleted
+    list.querySelectorAll('.guest-row').forEach(row => {
+      if (!guests.find(g => g.id === +row.dataset.id)) row.remove();
+    });
+
+    guests.forEach(g => {
+      if (list.querySelector(`.guest-row[data-id="${g.id}"]`)) return;
+
+      const row = document.createElement('div');
+      row.className = 'guest-row';
+      row.dataset.id = g.id;
+
+      // Name input — built with DOM API for full iOS compat
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.placeholder = 'Guest name';
+      inp.value = g.name;
+      inp.addEventListener('input',  function() { g.name = this.value; renderSummary(); });
+      inp.addEventListener('change', function() { g.name = this.value; renderSummary(); });
+
+      const ctrl = makeBirdieCtrl(
+        `gb-${g.id}`,
+        g.birdies,
+        () => { g.birdies = Math.max(0, g.birdies - 1); syncCount(`gb-${g.id}`, g.birdies); renderSummary(); },
+        () => { g.birdies++;                              syncCount(`gb-${g.id}`, g.birdies); renderSummary(); }
+      );
+
+      const rm = document.createElement('button');
+      rm.className = 'remove-btn';
+      rm.type = 'button';
+      rm.textContent = '✕';
+      rm.addEventListener('click', () => removeGuest(g.id));
+
+      row.appendChild(inp);
+      row.appendChild(ctrl);
+      row.appendChild(rm);
+      list.appendChild(row);
+
+      setTimeout(() => inp.focus(), 50);
+    });
+  }
+
+  // ── BIRDIE CTRL FACTORY ───────────────────────────────────────
+  function makeBirdieCtrl(countId, initVal, onMinus, onPlus) {
+    const ctrl = document.createElement('div');
+    ctrl.className = 'birdie-ctrl';
+
+    const minus = document.createElement('button');
+    minus.type = 'button'; minus.textContent = '−';
+    minus.addEventListener('click', onMinus);
+
+    const span = document.createElement('span');
+    span.className = 'birdie-count';
+    span.id = countId;
+    span.textContent = initVal;
+
+    const plus = document.createElement('button');
+    plus.type = 'button'; plus.textContent = '+';
+    plus.addEventListener('click', onPlus);
+
+    ctrl.appendChild(minus);
+    ctrl.appendChild(span);
+    ctrl.appendChild(plus);
+    return ctrl;
+  }
+
+  function syncCount(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  }
+
+  // ── SUMMARY ───────────────────────────────────────────────────
+  function getAllPlayers() {
+    const members = FPG_MEMBERS.filter(m => sel[m.key])
+      .map(m => ({ name: m.name, nick: m.nick, birdies: birdies[m.key] || 0 }));
+    const guestPlayers = guests.map(g => ({
+      name: g.name.trim() || 'Guest',
+      nick: '',
+      birdies: g.birdies
+    }));
+    return [...members, ...guestPlayers];
+  }
+
+  function renderSummary() {
+    const buyIn   = Math.max(1, parseFloat(document.getElementById('buyIn').value) || 10);
+    const all     = getAllPlayers();
+    const pot     = all.length * buyIn;
+    const total   = all.reduce((s, p) => s + p.birdies, 0);
+    const perBird = total > 0 ? pot / total : 0;
+
+    document.getElementById('potNote').textContent =
+      `Pot: $${pot.toFixed(0)} · ${all.length} player${all.length !== 1 ? 's' : ''}`;
+    document.getElementById('statPot').textContent      = `$${pot.toFixed(0)}`;
+    document.getElementById('statBirdies').textContent  = total;
+    document.getElementById('statPerBirdie').textContent = total > 0 ? `$${perBird.toFixed(2)}` : '—';
+
+    const tableEl = document.getElementById('payoutTable');
+    if (all.length === 0) {
+      tableEl.innerHTML = '<div class="no-players">Tap FPG members above to add them.</div>';
+      return;
+    }
+
+    const sorted = [...all].sort((a, b) => b.birdies - a.birdies);
+    const rows = sorted.map(p => {
+      const pay  = p.birdies * perBird;
+      const cls  = pay > 0 ? 'payout-positive' : 'payout-zero';
+      const payS = pay > 0 ? `$${pay.toFixed(2)}` : '—';
+      const nameCell = p.nick
+        ? `${esc(p.name)} <span style="font-size:.7rem;color:var(--text-muted)">(${esc(p.nick)})</span>`
+        : esc(p.name);
+      return `<tr>
+        <td style="font-weight:500">${nameCell}</td>
+        <td><span class="birdie-badge">🐦 ${p.birdies}</span></td>
+        <td><span class="payout-amount ${cls}">${payS}</span></td>
+      </tr>`;
+    }).join('');
+
+    tableEl.innerHTML = `
+      <table class="payout-table">
+        <thead><tr><th>Player</th><th>Birdies</th><th>Payout</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  }
+
+  // ── PRINT ─────────────────────────────────────────────────────
+  function printSummary() {
+    const date    = document.getElementById('roundDate').value || 'N/A';
+    const venue   = getVenueName();
+    const buyIn   = Math.max(1, parseFloat(document.getElementById('buyIn').value) || 10);
+    const all     = getAllPlayers();
+    const pot     = all.length * buyIn;
+    const total   = all.reduce((s, p) => s + p.birdies, 0);
+    const perBird = total > 0 ? pot / total : 0;
+
+    const sorted = [...all].sort((a, b) => b.birdies - a.birdies);
+    const rows = sorted.map(p => {
+      const pay   = (p.birdies * perBird).toFixed(2);
+      const label = p.nick ? `${p.name} (${p.nick})` : p.name;
+      return `<tr>
+        <td style="padding:8px 12px;border-bottom:1px solid #ddd">${esc(label)}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid #ddd;text-align:center">${p.birdies}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid #ddd;text-align:right;font-weight:700;color:${p.birdies>0?'#1a7a3f':'#999'}">${p.birdies>0?'$'+pay:'—'}</td>
+      </tr>`;
+    }).join('');
+
+    const w = window.open('', '_blank');
+    w.document.write(`<!DOCTYPE html><html><head><title>Birdie Pot – ${esc(venue)}</title>
+    <style>body{font-family:sans-serif;max-width:520px;margin:40px auto;color:#111}
+    h1{font-size:1.8rem;margin-bottom:4px}.meta{color:#555;font-size:.85rem;margin-bottom:22px}
+    .stats{display:flex;gap:14px;margin-bottom:22px}.stat{background:#f0f8f3;border-radius:8px;padding:11px 16px;text-align:center;flex:1}
+    .sv{font-size:1.5rem;font-weight:700;color:#1a7a3f}.sl{font-size:.68rem;color:#666;margin-top:2px}
+    table{width:100%;border-collapse:collapse}
+    th{font-size:.68rem;letter-spacing:1px;text-transform:uppercase;color:#888;text-align:left;padding:0 12px 8px;border-bottom:2px solid #ddd}
+    th:last-child{text-align:right}@media print{button{display:none}}</style></head><body>
+    <h1>⛳ Birdie Pot — FPG</h1>
+    <div class="meta">${esc(date)} &nbsp;·&nbsp; ${esc(venue)}</div>
+    <div class="stats">
+      <div class="stat"><div class="sv">$${pot.toFixed(0)}</div><div class="sl">Total Pot</div></div>
+      <div class="stat"><div class="sv">${total}</div><div class="sl">Birdies</div></div>
+      <div class="stat"><div class="sv">${total>0?'$'+perBird.toFixed(2):'—'}</div><div class="sl">Per Birdie</div></div>
+    </div>
+    <table><thead><tr><th>Player</th><th style="text-align:center">Birdies</th><th style="text-align:right">Payout</th></tr></thead>
+    <tbody>${rows}</tbody></table>
+    <p style="margin-top:22px;font-size:.72rem;color:#bbb;text-align:center">Florida Players Group · Birdie Pot Tracker</p>
+    <script>window.print();<\/script></body></html>`);
+    w.document.close();
+  }
+
+  // ── RESET ─────────────────────────────────────────────────────
+  function resetAll() {
+    if (!confirm('Reset everything?')) return;
+    FPG_MEMBERS.forEach(m => { sel[m.key] = false; birdies[m.key] = 0; });
+    guests = [];
+    guestId = 1;
+    document.getElementById('roundDate').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('venueSelect').value = '';
+    document.getElementById('customVenue').value = '';
+    document.getElementById('customVenueWrap').style.display = 'none';
+    document.getElementById('buyIn').value = 10;
+    document.getElementById('guestList').innerHTML = '';
+    buildRosterGrid();
+    updateBadge();
+    renderActiveList();
+    renderSummary();
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+</script>
+</body>
+</html>
