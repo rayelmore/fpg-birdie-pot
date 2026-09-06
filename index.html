@@ -65,8 +65,8 @@
     background: var(--card-bg);
     border: 1px solid var(--border);
     border-radius: 14px;
-    padding: 20px 22px;
-    margin-bottom: 16px;
+    padding: 24px 22px;
+    margin-bottom: 20px;
     backdrop-filter: blur(6px);
   }
 
@@ -97,11 +97,11 @@
     width: 100%;
     background: rgba(10, 46, 26, 0.75);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 10px;
     color: var(--cream);
     font-family: 'DM Sans', sans-serif;
-    font-size: 0.93rem;
-    padding: 9px 13px;
+    font-size: 1rem;
+    padding: 12px 14px;
     outline: none;
     transition: border-color 0.2s;
     -webkit-appearance: none;
@@ -145,23 +145,24 @@
   .roster-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 7px;
-    margin-bottom: 2px;
+    gap: 10px;
+    margin-bottom: 4px;
   }
 
   .roster-chip {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 12px;
     background: rgba(10, 46, 26, 0.55);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 9px 11px;
+    border-radius: 12px;
+    padding: 14px 14px;
     cursor: pointer;
     transition: all 0.16s;
     user-select: none;
     -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
+    min-height: 60px;
   }
 
   .roster-chip.active {
@@ -170,16 +171,16 @@
   }
 
   .chip-check {
-    width: 18px;
-    height: 18px;
-    border-radius: 5px;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
     border: 1.5px solid rgba(138,173,150,0.45);
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
     transition: all 0.16s;
-    font-size: 0.68rem;
+    font-size: 0.8rem;
     color: transparent;
   }
 
@@ -193,7 +194,7 @@
   .chip-info { flex: 1; min-width: 0; }
 
   .chip-name {
-    font-size: 0.84rem;
+    font-size: 0.92rem;
     font-weight: 600;
     color: var(--cream);
     white-space: nowrap;
@@ -202,8 +203,9 @@
   }
 
   .chip-nick {
-    font-size: 0.66rem;
+    font-size: 0.72rem;
     color: var(--text-muted);
+    margin-top: 2px;
   }
 
   /* ── Section divider ── */
@@ -212,7 +214,7 @@
     letter-spacing: 1.5px;
     text-transform: uppercase;
     color: var(--text-muted);
-    margin: 14px 0 10px;
+    margin: 20px 0 12px;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -223,14 +225,15 @@
   /* ── Active player rows ── */
   .active-row {
     display: grid;
-    grid-template-columns: 1fr 108px;
+    grid-template-columns: 1fr 120px;
     gap: 10px;
     align-items: center;
-    margin-bottom: 8px;
-    padding: 8px 10px;
+    margin-bottom: 10px;
+    padding: 13px 14px;
     background: rgba(46,204,113,0.07);
     border: 1px solid rgba(46,204,113,0.18);
-    border-radius: 10px;
+    border-radius: 12px;
+    min-height: 58px;
   }
 
   .active-name { font-size: 0.86rem; font-weight: 600; }
@@ -239,10 +242,10 @@
   /* ── Guest rows ── */
   .guest-row {
     display: grid;
-    grid-template-columns: 1fr 108px auto;
-    gap: 9px;
+    grid-template-columns: 1fr 120px auto;
+    gap: 10px;
     align-items: center;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
     animation: slideIn 0.2s ease;
   }
 
@@ -255,33 +258,39 @@
   .birdie-ctrl {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     background: rgba(10, 46, 26, 0.7);
     border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 5px 8px;
+    border-radius: 10px;
+    padding: 6px 8px;
   }
 
   .birdie-ctrl button {
-    background: none;
-    border: none;
+    background: rgba(46,204,113,0.1);
+    border: 1px solid rgba(46,204,113,0.2);
+    border-radius: 7px;
     color: var(--green-light);
-    font-size: 1.15rem;
+    font-size: 1.2rem;
     line-height: 1;
     cursor: pointer;
-    padding: 0 2px;
+    padding: 6px 10px;
     font-weight: 700;
     -webkit-tap-highlight-color: transparent;
-    transition: color 0.12s;
+    transition: all 0.12s;
+    min-width: 36px;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  .birdie-ctrl button:hover { color: var(--gold); }
+  .birdie-ctrl button:hover { background: rgba(46,204,113,0.25); color: var(--gold); }
 
   .birdie-count {
     color: var(--cream);
-    font-weight: 600;
-    font-size: 0.98rem;
-    width: 22px;
+    font-weight: 700;
+    font-size: 1.05rem;
+    width: 28px;
     text-align: center;
   }
 
@@ -428,7 +437,7 @@
 
   @media (max-width: 480px) {
     .meta-row { grid-template-columns: 1fr; }
-    .roster-grid { grid-template-columns: repeat(2, 1fr); }
+    .roster-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -518,44 +527,44 @@
 <script>
   // ── DATA ──────────────────────────────────────────────────────
   const FPG_MEMBERS = [
-    { key: 'benny',     name: 'Benny McCray',      nick: '///Stripe' },
-    { key: 'besean',    name: 'BeSean McCray',      nick: '' },
-    { key: 'bridgette', name: 'Bridgette Thomas',   nick: '' },
-    { key: 'chris',     name: 'Chris Williams',     nick: '' },
-    { key: 'darlene',   name: 'Darlene Thornton',   nick: '' },
-    { key: 'dave',      name: 'David Sereke',       nick: 'Abudabi' },
-    { key: 'donnell',   name: 'Donnell Thomas',     nick: 'DT' },
-    { key: 'dorothy',   name: 'Dorothy McHenry',    nick: 'Ms Dot' },
-    { key: 'eddie',     name: 'Eddie Hughes',       nick: 'EzzyE' },
-    { key: 'johnny',    name: 'Johnny Starling',    nick: 'J-Star' },
-    { key: 'kathy',     name: 'Kathy McGill',       nick: '' },
-    { key: 'kelleye',   name: 'Kelleye Elmore',     nick: 'MGK' },
-    { key: 'larry',     name: 'Larry Murdock',      nick: '' },
-    { key: 'leo',       name: 'Leo Scott',          nick: '' },
-    { key: 'mark',      name: 'Mark Garbutt',       nick: '' },
-    { key: 'mike_t',    name: 'Mike Tappin',        nick: '' },
-    { key: 'mike_th',   name: 'Mike Thornton',      nick: '' },
-    { key: 'nick',      name: 'Nick Campbell',      nick: 'Tricky' },
-    { key: 'nicole',    name: 'Nicole Hughes',      nick: '' },
-    { key: 'noy',       name: 'Noy Cousins',        nick: '' },
-    { key: 'ray',       name: 'Ray Elmore',         nick: 'Sting Ray' },
-    { key: 'rodney',    name: 'Rodney Davis',       nick: 'HotRod' },
-    { key: 'ron',       name: 'Ron Caldwell',       nick: 'Chief' },
-    { key: 'sabrina',   name: 'Sabrina Norwood',    nick: 'SuperGirl' },
-    { key: 'susan',     name: 'Susan Leitao',       nick: '' },
-    { key: 'tasha',     name: 'Tasha McCray',       nick: 'T-Mac' },
-    { key: 'tim',       name: 'Tim Graham',         nick: 'TT' },
+    { key: 'benny',     name: 'Benny McCray',         nick: '///Stripe' },
+    { key: 'besean',    name: 'BeSean McCray',         nick: '' },
+    { key: 'bridgette', name: 'Bridgette Thomas',      nick: '' },
+    { key: 'cheryll',   name: 'Cheryll Martinez-Smith',nick: '' },
+    { key: 'chris',     name: 'Chris Williams',        nick: '' },
+    { key: 'dave',      name: 'David Sereke',          nick: 'Abudabi' },
+    { key: 'donnell',   name: 'Donnell Thomas',        nick: 'DT' },
+    { key: 'dorothy',   name: 'Dorothy McHenry',       nick: 'Ms Dot' },
+    { key: 'eddie',     name: 'Eddie Hughes',          nick: 'EzzyE' },
+    { key: 'johnny',    name: 'Johnny Starling',       nick: 'J-Star' },
+    { key: 'kathy',     name: 'Kathy McGill',          nick: '' },
+    { key: 'kelleye',   name: 'Kelleye Elmore',        nick: 'MGK' },
+    { key: 'larry',     name: 'Larry Murdock',         nick: '' },
+    { key: 'leo',       name: 'Leo Scott',             nick: '' },
+    { key: 'mark',      name: 'Mark Garbutt',          nick: '' },
+    { key: 'nick',      name: 'Nick Campbell',         nick: 'Tricky' },
+    { key: 'nicole',    name: 'Nicole Hughes',         nick: '' },
+    { key: 'randall',   name: 'Randall Witty',         nick: '' },
+    { key: 'ray',       name: 'Ray Elmore',            nick: 'Sting Ray' },
+    { key: 'rodney',    name: 'Rodney Davis',          nick: 'HotRod' },
+    { key: 'ron',       name: 'Ron Caldwell',          nick: 'Chief' },
+    { key: 'sabrina',   name: 'Sabrina Norwood',       nick: 'SuperGirl' },
+    { key: 'susan',     name: 'Susan Leitao',          nick: '' },
+    { key: 'tasha',     name: 'Tasha McCray',          nick: 'T-Mac' },
+    { key: 'tim',       name: 'Tim Graham',            nick: 'TT' },
   ];
 
   const FPG_COURSES = [
-    'Diamond Hill Golf Club',
-    'Huntington Hills Golf Club',
-    'Heritage Isles Golf & Country Club',
+    'Calusa Golf Club',
     'Cypress Creek Country Club',
-    'Summerfield Crossings Golf Club',
-    'River Club',
-    'Lexington Oaks Golf Club',
+    'Diamond Hill Golf Club',
+    'Esplanade Golf & Country Club',
     'Greenfield Plantation Golf Club',
+    'Heritage Isles Golf & Country Club',
+    'Huntington Hills Golf Club',
+    'Lexington Oaks Golf Club',
+    'River Club',
+    'Summerfield Crossings Golf Club',
     '— Add New Course —',
   ];
 
